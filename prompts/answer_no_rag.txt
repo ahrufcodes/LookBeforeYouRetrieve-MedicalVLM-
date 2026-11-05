@@ -1,0 +1,12 @@
+You are answering a medical image question.
+Choose the single best option using the supplied information.
+If the available information is insufficient to determine an answer, choose E.
+
+Question:
+{question}
+
+Options:
+{options}
+
+Reply with exactly one uppercase letter: A, B, C, D, or E.
+Do not include an explanation or any other text.

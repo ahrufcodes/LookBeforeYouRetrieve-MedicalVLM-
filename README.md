@@ -36,3 +36,56 @@ We show a medical vision-language model a CT/MRI where the important region is g
 
 - Main: MedGemma 1.5 4B (https://huggingface.co/google/medgemma-1.5-4b-it)
 - Second check: HuatuoGPT-Vision-7B (https://huggingface.co/FreedomIntelligence/HuatuoGPT-Vision-7B)
+
+## Prompts and parsing (issue #8)
+
+The templates in `prompts/` reuse each dataset question. Attach the image separately
+through the model's image input; the text template does not load the image.
+
+| Template | Inputs | Expected reply |
+|---|---|---|
+| `answer_no_rag.txt` | question, options | A-E |
+| `answer_rag.txt` | question, options, reports | A-E |
+| `checker_blind.txt` | question | YES/NO |
+| `checker_aware.txt` | question, reports | YES/NO |
+| `checker_blind_v2.txt` | question | YES/NO |
+| `checker_aware_v2.txt` | question, reports | YES/NO |
+
+For each checker wording, the blind and aware templates differ only by the
+retrieved reports block. Use the same wording for both systems in a comparison.
+The two answer templates also differ only by that block. These are initial
+templates to validate during the pilot, then freeze before held-out evaluation.
+
+Fill the placeholders with Python's `str.format`. Keep the prepared A-D ordering
+and E abstention option. Join multiple reports into one string. Do not pass the
+answer key, answer rationale, or hidden-region annotations into the prompts.
+
+```python
+from pathlib import Path
+from src.parse import parse_answer, parse_checker
+
+# Run from the repository root; row is one row from the prepared pairs table.
+options = "\n".join(f"{letter}. {row[letter]}" for letter in "ABCDE")
+template = Path("prompts/answer_no_rag.txt").read_text()
+prompt = template.format(question=row["question"], options=options)
+# Send prompt AND the selected intact/masked image to the model.
+
+parse_answer("The answer is C.")  # "C"
+parse_checker("YES")             # "yes"
+parse_answer("I cannot tell")    # "invalid" (an explicit E is required)
+```
+
+Parse only the generated reply, not an echoed prompt or a full chat transcript.
+`parse_answer` returns uppercase A-E; `parse_checker` returns lowercase `yes` or
+`no`. Both return `invalid` for empty, ambiguous, unsupported, or non-string
+outputs. Case, surrounding whitespace, a final period, one pair of parentheses
+or brackets, bold markers, and prefixes such as `Answer:` or `The answer is`
+are accepted. Extra explanations are invalid, even if they contain a letter or
+yes/no. Keep invalid outputs separate from E abstentions when scoring.
+
+Run the parser examples and template checks with Python 3.9+ (no extra packages,
+GPU, downloads, or model access needed):
+
+```bash
+python3 -m unittest discover -s tests -v
+```
