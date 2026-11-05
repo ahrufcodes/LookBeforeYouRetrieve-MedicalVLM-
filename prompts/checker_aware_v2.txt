@@ -1,0 +1,11 @@
+Can the question be answered from what is visible in the supplied medical image?
+
+Question:
+{question}
+
+Retrieved reports:
+{reports}
+
+Reply YES when the required visual evidence is present, or NO when it is missing or insufficient.
+Do not answer the medical question.
+Reply with exactly YES or NO, without an explanation or any other text.

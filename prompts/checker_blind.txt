@@ -1,0 +1,8 @@
+Assess whether the supplied medical image contains enough visible evidence to answer the question.
+
+Question:
+{question}
+
+Reply YES if the image contains enough visible evidence, or NO if it does not.
+Do not answer the medical question.
+Reply with exactly YES or NO, without an explanation or any other text.
