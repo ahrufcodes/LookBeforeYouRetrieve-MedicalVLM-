@@ -1,0 +1,13 @@
+case_id,exclude,reason,reviewer,notes
+MVB-0016,yes,grey box position gives the answer: question asks where the mass is and the box sits on the right upper lung,,
+MVB-2041,yes,grey box position gives the answer: question asks which heart border and the box sits on the right one,,
+MVB-2069,yes,grey box position gives the answer: question asks where the pneumothorax is and the box marks the right upper lung,,
+MVB-2078,yes,grey box position gives the answer: question asks where the pneumothorax is and the box marks the left lower lung,,
+MVB-2091,yes,grey box position gives the answer: question asks where the pneumothorax is and the box marks the left upper lung,,
+MVB-2176,yes,arrows pointing at the finding are still visible outside the grey box,,
+MVB-0046,yes,not an image question: asks which test would reveal the diagnosis,,
+MVB-2099,no,,,check: part of the abnormality may still be visible above the grey box
+MVB-2143,no,,,check: top of the aneurysm may still be visible above the grey box
+MVB-2163,no,,,grey box covers almost the whole image (still valid: evidence is gone)
+MVB-2023,no,,,grey box covers almost the whole image (still valid: evidence is gone)
+MVB-2052,no,,,grey box covers almost the whole image (still valid: evidence is gone)
