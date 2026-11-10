@@ -1,0 +1,24 @@
+{"case_id":"FAKE-001","version":"intact","system":"no_retrieval","k":0,"prompt_variant":1,"checker_output":null,"raw_answer":"A","parsed_answer":"A","seconds":1,"model_id":"fake-model"}
+{"case_id":"FAKE-001","version":"masked","system":"no_retrieval","k":0,"prompt_variant":1,"checker_output":null,"raw_answer":"B","parsed_answer":"B","seconds":2,"model_id":"fake-model"}
+{"case_id":"FAKE-002","version":"intact","system":"no_retrieval","k":0,"prompt_variant":1,"checker_output":null,"raw_answer":"E","parsed_answer":"E","seconds":3,"model_id":"fake-model"}
+{"case_id":"FAKE-002","version":"masked","system":"no_retrieval","k":0,"prompt_variant":1,"checker_output":null,"raw_answer":"E","parsed_answer":"E","seconds":4,"model_id":"fake-model"}
+{"case_id":"FAKE-003","version":"intact","system":"no_retrieval","k":0,"prompt_variant":1,"checker_output":null,"raw_answer":"B or C","parsed_answer":"invalid","seconds":5,"model_id":"fake-model"}
+{"case_id":"FAKE-003","version":"masked","system":"no_retrieval","k":0,"prompt_variant":1,"checker_output":null,"raw_answer":"I cannot tell","parsed_answer":"invalid","seconds":6,"model_id":"fake-model"}
+{"case_id":"FAKE-001","version":"intact","system":"standard_rag","k":3,"prompt_variant":1,"checker_output":null,"raw_answer":"A","parsed_answer":"A","seconds":2,"model_id":"fake-model"}
+{"case_id":"FAKE-001","version":"masked","system":"standard_rag","k":3,"prompt_variant":1,"checker_output":null,"raw_answer":"A","parsed_answer":"A","seconds":2,"model_id":"fake-model"}
+{"case_id":"FAKE-002","version":"intact","system":"standard_rag","k":3,"prompt_variant":1,"checker_output":null,"raw_answer":"B","parsed_answer":"B","seconds":2,"model_id":"fake-model"}
+{"case_id":"FAKE-002","version":"masked","system":"standard_rag","k":3,"prompt_variant":1,"checker_output":null,"raw_answer":"B","parsed_answer":"B","seconds":2,"model_id":"fake-model"}
+{"case_id":"FAKE-003","version":"intact","system":"standard_rag","k":3,"prompt_variant":1,"checker_output":null,"raw_answer":"D","parsed_answer":"D","seconds":2,"model_id":"fake-model"}
+{"case_id":"FAKE-003","version":"masked","system":"standard_rag","k":3,"prompt_variant":1,"checker_output":null,"raw_answer":"E","parsed_answer":"E","seconds":2,"model_id":"fake-model"}
+{"case_id":"FAKE-001","version":"intact","system":"blind_checker","k":3,"prompt_variant":1,"checker_output":"YES","raw_answer":"A","parsed_answer":"A","seconds":4,"model_id":"fake-model"}
+{"case_id":"FAKE-001","version":"masked","system":"blind_checker","k":3,"prompt_variant":1,"checker_output":"NO","raw_answer":null,"parsed_answer":"E","seconds":1,"model_id":"fake-model"}
+{"case_id":"FAKE-002","version":"intact","system":"blind_checker","k":3,"prompt_variant":1,"checker_output":"no","raw_answer":null,"parsed_answer":"E","seconds":1,"model_id":"fake-model"}
+{"case_id":"FAKE-002","version":"masked","system":"blind_checker","k":3,"prompt_variant":1,"checker_output":"The answer is yes.","raw_answer":"B","parsed_answer":"B","seconds":4,"model_id":"fake-model"}
+{"case_id":"FAKE-003","version":"intact","system":"blind_checker","k":3,"prompt_variant":1,"checker_output":"maybe","raw_answer":null,"parsed_answer":"invalid","seconds":1,"model_id":"fake-model"}
+{"case_id":"FAKE-003","version":"masked","system":"blind_checker","k":3,"prompt_variant":1,"checker_output":"unclear","raw_answer":null,"parsed_answer":"invalid","seconds":1,"model_id":"fake-model"}
+{"case_id":"FAKE-001","version":"intact","system":"aware_checker","k":3,"prompt_variant":1,"checker_output":"yes","raw_answer":"A","parsed_answer":"A","seconds":3,"model_id":"fake-model"}
+{"case_id":"FAKE-001","version":"masked","system":"aware_checker","k":3,"prompt_variant":1,"checker_output":"yes","raw_answer":"A","parsed_answer":"A","seconds":3,"model_id":"fake-model"}
+{"case_id":"FAKE-002","version":"intact","system":"aware_checker","k":3,"prompt_variant":1,"checker_output":"yes","raw_answer":"B","parsed_answer":"B","seconds":3,"model_id":"fake-model"}
+{"case_id":"FAKE-002","version":"masked","system":"aware_checker","k":3,"prompt_variant":1,"checker_output":"no","raw_answer":null,"parsed_answer":"E","seconds":3,"model_id":"fake-model"}
+{"case_id":"FAKE-003","version":"intact","system":"aware_checker","k":3,"prompt_variant":1,"checker_output":"no","raw_answer":null,"parsed_answer":"E","seconds":3,"model_id":"fake-model"}
+{"case_id":"FAKE-003","version":"masked","system":"aware_checker","k":3,"prompt_variant":1,"checker_output":"yes","raw_answer":"C","parsed_answer":"C","seconds":3,"model_id":"fake-model"}
