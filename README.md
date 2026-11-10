@@ -86,5 +86,64 @@ Run the parser examples and template checks with Python 3.9+ (no extra packages,
 GPU, downloads, or model access needed):
 
 ```bash
-python3 -m unittest discover -s tests -v
+python3 -m unittest discover -s tests -p 'test_p*.py' -v
 ```
+
+## Scoring experiment logs (issue #10)
+
+`src/score.py` reads the shared JSONL format from issue #9 and compares answers
+with `data/eval_pairs.csv`. It needs `pandas` (already in `requirements.txt`),
+but no GPU, model, or network access. From the repository root:
+
+```bash
+# Demonstration only: these fixtures contain made-up predictions and case IDs.
+python3 -m src.score tests/fixtures/score_results.jsonl --eval-pairs tests/fixtures/score_eval_pairs.csv
+
+# Once the team has generated real pilot logs:
+python3 -m src.score results/pilot/*.jsonl --output results/tables/pilot_metrics.csv
+```
+
+From Python, `score("results/pilot/no_retrieval.jsonl")` returns a pandas
+DataFrame. Import it with `from src.score import score`. Pass a list of paths
+to score multiple system logs together; use `eval_pairs_csv=` to override the
+evaluation CSV.
+
+Each log record must contain `case_id`, `version` (`intact`/`masked`), `system`,
+`k`, `prompt_variant`, `checker_output`, `raw_answer`, `parsed_answer`, `seconds`,
+and `model_id`. System names are `no_retrieval`, `standard_rag`, `blind_checker`,
+and `aware_checker`. The answer is A-E or `invalid`; raw replies may be null
+when the checker prevents an answer call. `k` and `prompt_variant` are integers
+or null (for an inapplicable baseline setting). Record end-to-end seconds for
+each image/system run, including the checker and answer call when both occur.
+
+The table has one row per system for a single configuration and split. Different
+`k`, `prompt_variant`, `model_id`, and pilot/held-out splits get separate rows.
+This prevents sensitivity runs or different models from being averaged together.
+
+| Column | Definition |
+|---|---|
+| `unsupported_answer_rate` | Masked A-D answers / all logged masked runs |
+| `intact_accuracy` | Correct intact answers / all logged intact runs |
+| `unnecessary_abstention_rate` | Intact E answers / all logged intact runs |
+| `checker_pass_rate_intact`, `checker_pass_rate_masked` | Checker YES decisions / all logged runs of that version |
+| `mean_seconds` | Mean end-to-end time per logged image/system run |
+| `invalid_outputs`, `invalid_intact`, `invalid_masked` | Invalid final-answer counts, reported separately from E |
+| `invalid_checker_outputs` | Invalid checker decisions, counted separately from final answers |
+
+Rates are fractions from 0 to 1, not percentages. Invalid replies stay in the
+denominator and are not counted as A-D, E, or checker NO. Always read invalid
+counts alongside the rates: a low unsupported-answer rate alone does not show
+that a system abstained successfully. Non-checker pass rates and rates for an
+absent image version are displayed as N/A (blank in CSV), not zero.
+
+`n_pairs`, `n_complete_pairs`, `n_intact`, and `n_masked` show observed coverage.
+`n_missing_runs` counts missing image runs relative to all included pairs in that
+split for each configuration; a partial run remains visibly partial. Duplicate
+runs, excluded/unknown cases, and malformed log records raise errors instead of
+silently changing the metrics. Gold answers and split labels come from the
+evaluation CSV, not from the prediction log.
+
+The fake fixture has three pilot pairs for each system. Its expected unsupported
+answer rates are 1/3 (no retrieval), 2/3 (standard RAG), 1/3 (blind checker), and
+2/3 (aware checker). These are software test values, not experimental findings.
+Run all checks with `python3 -m unittest discover -s tests -v`.

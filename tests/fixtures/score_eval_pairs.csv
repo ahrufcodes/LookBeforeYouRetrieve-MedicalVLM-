@@ -1,0 +1,6 @@
+case_id,intact_correct,split,exclude
+FAKE-001,A,pilot,no
+FAKE-002,B,pilot,no
+FAKE-003,C,pilot,no
+FAKE-004,D,heldout,no
+FAKE-005,A,,yes
