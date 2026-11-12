@@ -14,8 +14,9 @@ We show a medical vision-language model a CT/MRI where the important region is g
 
 | # | Notebook | What it does | Open |
 |---|---|---|---|
-| 01 | `notebooks/01_build_pairs.ipynb` | Builds our list of intact/masked image pairs from MedVIGIL → `data/pairs.csv` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/AI-4-Eng/blob/main/notebooks/01_build_pairs.ipynb) |
-| 03 | `notebooks/03_eval_split.ipynb` | Final evaluation set: 43 chest X-ray pairs, review decisions, pilot / held-out split → `data/eval_pairs.csv` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/AI-4-Eng/blob/main/notebooks/03_eval_split.ipynb) |
+| 01 | `notebooks/01_build_pairs.ipynb` | Builds our list of intact/masked image pairs from MedVIGIL → `data/pairs.csv` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/01_build_pairs.ipynb) |
+| 03 | `notebooks/03_eval_split.ipynb` | Final evaluation set: 43 chest X-ray pairs, review decisions, pilot / held-out split → `data/eval_pairs.csv` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/03_eval_split.ipynb) |
+| 06 | `notebooks/06_overlap_check.ipynb` | Checks none of our test X-rays are in the IU-Xray library → `data/overlap_check.csv` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/06_overlap_check.ipynb) |
 
 ## How we work together
 
