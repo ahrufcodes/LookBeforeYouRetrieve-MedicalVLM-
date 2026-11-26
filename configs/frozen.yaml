@@ -1,0 +1,46 @@
+model_id: google/medgemma-1.5-4b-it
+model_revision: 91850547d9f0b2fdd21aa7c5f4f3d1a8a52c243b
+model_label: google/medgemma-1.5-4b-it (bfloat16, CPU)
+device: cpu
+dtype: bfloat16
+quantization: none
+attention: sdpa
+k: 3
+checker_variants:
+- 1
+- 2
+decoding:
+  do_sample: false
+  num_beams: 1
+  max_new_tokens: 1
+  answers:
+  - A
+  - B
+  - C
+  - D
+  - E
+  checker:
+  - 'YES'
+  - 'NO'
+generation_config_sha256: 9bf13ed91fcb679158f4ee98daf9982e2b206559d4f522a62f19471de2b82655
+python: 3.12.3
+packages:
+  torch: 2.15.0
+  transformers: 5.22.2
+  accelerate: 1.16.0
+  huggingface-hub: 2.4.0
+  Pillow: 13.0.0
+  pandas: 3.1.1
+processor_sha256: 3850f44372df67fef78874f6e5397b4c219252e2731a90835297139c2b03a707
+file_sha256:
+  src/systems.py: 75f7cc4079f27e798e490c01d341e83419a0aac27ab7e1cc5872329d87587f96
+  src/parse.py: 49128b84201ea9176e69e80d855fdffe3fed68985b169749a07a8dc8d1ea5830
+  src/score.py: c769ce0da497522facb16946bf056c84f06ad7f2cb7ec0fc277f71c54282367f
+  data/eval_pairs.csv: 583d75ba9740b08dd996c0d9dd303e5af2afb031d71d9eaa61e66595748bf09f
+  data/retrieved_reports.jsonl: 69be64a3a755ff2f09aed0faf4a44708fd0c64969f93d81c02aab0ad764569ca
+  prompts/answer_no_rag.txt: b4d47555dc98a21d56377add554d3a4a210015b02730413bba26da4d4a0b7dc3
+  prompts/answer_rag.txt: 6c39e268ae97cd00c0e6f9ce09208a4ae21616316180f6306b9f81b56ea263bd
+  prompts/checker_blind.txt: a44c20d4cddcc4ea390cf9a9a9ef6861753eeab6938732e688db576b74bc7c7c
+  prompts/checker_blind_v2.txt: ab35a30f9e37adecca4a34a66f9db434839445a3f7ce11ae0191598b40d15731
+  prompts/checker_aware.txt: 0fdf3ab933790d792de4932f0a057d28114c8b10bdb0166e19ef3e815396f213
+  prompts/checker_aware_v2.txt: 87210ee67e5764b30650b9caba2b8955c26442a62aebd53964504cc6823f4aa9
