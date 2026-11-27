@@ -27,25 +27,38 @@ CHECKER_TEMPLATES = {  # (system, prompt_variant) -> template file
 }
 
 
-def load_model(model_id=MODEL_ID):
-    """Load MedGemma once. GPU: 4-bit (fits a free Colab T4). CPU: bfloat16.
+def load_model(model_id=MODEL_ID, revision=None, device=None):
+    """Load a checkpoint revision. CPU: bfloat16; CUDA: 4-bit.
 
-    Returns (model, processor, label). The label goes in the log as model_id,
-    so results from different setups are never mixed together when scoring.
+    The same revision is passed to the processor and model loaders. An explicit
+    device keeps the selected setup fixed; None preserves automatic selection.
+    Returns (model, processor, label), with the label recorded as model_id.
     """
     import torch
     from transformers import AutoModelForImageTextToText, AutoProcessor, BitsAndBytesConfig
 
-    processor = AutoProcessor.from_pretrained(model_id)
-    if torch.cuda.is_available():
-        quant = BitsAndBytesConfig(load_in_4bit=True, bnb_4bit_quant_type="nf4",
-                                   bnb_4bit_compute_dtype=torch.float32)
+    if device not in (None, "cpu", "cuda"):
+        raise ValueError("device must be None, 'cpu', or 'cuda'")
+    device = device or ("cuda" if torch.cuda.is_available() else "cpu")
+    if device == "cuda" and not torch.cuda.is_available():
+        raise RuntimeError("CUDA was requested but is unavailable.")
+
+    processor = AutoProcessor.from_pretrained(model_id, revision=revision)
+    if device == "cuda":
+        quant = BitsAndBytesConfig(
+            load_in_4bit=True, bnb_4bit_quant_type="nf4",
+            bnb_4bit_compute_dtype=torch.float32,
+        )
         model = AutoModelForImageTextToText.from_pretrained(
-            model_id, quantization_config=quant, torch_dtype=torch.float32, device_map={"": 0})
+            model_id, revision=revision, quantization_config=quant,
+            torch_dtype=torch.float32, device_map={"": 0},
+        )
         label = f"{model_id} (4-bit, GPU)"
     else:
         model = AutoModelForImageTextToText.from_pretrained(
-            model_id, torch_dtype=torch.bfloat16, device_map="cpu")
+            model_id, revision=revision,
+            torch_dtype=torch.bfloat16, device_map="cpu",
+        )
         label = f"{model_id} (bfloat16, CPU)"
     return model.eval(), processor, label
 
@@ -121,15 +134,27 @@ def run_system(system, case, version, image, reports, k, prompt_variant, ask_fn)
     return {"checker_output": checker_output, "raw_answer": raw, "parsed_answer": parse_answer(raw)}
 
 
-def run_all(split, out_dir, ask_fn, model_label, k=3, prompt_variants=(1, 2)):
-    """Run all four systems on every case of a split, both image versions.
+def run_all(split, out_dir, ask_fn, model_label, k=3,
+            prompt_variants=(1, 2), *, systems_to_run=None):
+    """Run selected systems on every case of a split, both image versions.
 
-    Writes one log per system in `out_dir`; finished runs are skipped on a rerun.
+    Defaults to all four systems. Writes one log per system in `out_dir`;
+    finished runs are skipped on a rerun with the same run keys.
     """
+    selected = tuple(SYSTEMS if systems_to_run is None else systems_to_run)
+    if not selected or len(selected) != len(set(selected)):
+        raise ValueError("Select one or more distinct systems.")
+    if any(name not in SYSTEMS for name in selected):
+        raise ValueError(f"Unknown system selection: {selected}")
+    if split not in ("pilot", "heldout"):
+        raise ValueError("split must be pilot or heldout")
+
     cases, reports = load_cases(split), load_reports()
+    if not cases:
+        raise ValueError(f"No included cases found for {split}.")
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
-    for system in SYSTEMS:
+    for system in selected:
         is_checker = system in ("blind_checker", "aware_checker")
         used_k = 0 if system == "no_retrieval" else k
         log = out_dir / f"{system}.jsonl"

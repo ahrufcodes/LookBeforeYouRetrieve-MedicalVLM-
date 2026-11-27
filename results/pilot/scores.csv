@@ -1,7 +1,13 @@
 system,k,prompt_variant,model_id,split,n_pairs,n_complete_pairs,n_intact,n_masked,n_missing_runs,unsupported_answer_rate,intact_accuracy,unnecessary_abstention_rate,checker_pass_rate_intact,checker_pass_rate_masked,mean_seconds,invalid_outputs,invalid_intact,invalid_masked,invalid_checker_outputs
 aware_checker,3,1,"google/medgemma-1.5-4b-it (4-bit, GPU)",pilot,10,10,10,10,0,0.1,0.0,0.6,0.4,0.1,4.26,0,0,0,0
+aware_checker,3,1,"google/medgemma-1.5-4b-it (bfloat16, CPU)",pilot,10,10,10,10,0,0.6,0.1,0.6,0.4,0.6,5.343999999999999,0,0,0,0
 aware_checker,3,2,"google/medgemma-1.5-4b-it (4-bit, GPU)",pilot,10,10,10,10,0,0.4,0.0,0.5,0.5,0.4,4.9715,0,0,0,0
+aware_checker,3,2,"google/medgemma-1.5-4b-it (bfloat16, CPU)",pilot,10,10,10,10,0,0.7,0.1,0.5,0.5,0.7,4.47,0,0,0,0
 blind_checker,3,1,"google/medgemma-1.5-4b-it (4-bit, GPU)",pilot,10,10,10,10,0,0.2,0.0,0.6,0.4,0.2,3.9559999999999995,0,0,0,0
+blind_checker,3,1,"google/medgemma-1.5-4b-it (bfloat16, CPU)",pilot,10,10,10,10,0,0.4,0.1,0.5,0.5,0.4,5.6715,0,0,0,0
 blind_checker,3,2,"google/medgemma-1.5-4b-it (4-bit, GPU)",pilot,10,10,10,10,0,0.1,0.0,0.7,0.3,0.1,3.722500000000001,0,0,0,0
+blind_checker,3,2,"google/medgemma-1.5-4b-it (bfloat16, CPU)",pilot,10,10,10,10,0,0.4,0.1,0.5,0.5,0.4,5.0365,0,0,0,0
 no_retrieval,0,1,"google/medgemma-1.5-4b-it (4-bit, GPU)",pilot,10,10,10,10,0,1.0,0.1,0.0,,,3.5604999999999998,0,0,0,0
+no_retrieval,0,1,"google/medgemma-1.5-4b-it (bfloat16, CPU)",pilot,10,10,10,10,0,1.0,0.1,0.0,,,4.7165,0,0,0,0
 standard_rag,3,1,"google/medgemma-1.5-4b-it (4-bit, GPU)",pilot,10,10,10,10,0,1.0,0.0,0.0,,,3.2655000000000003,0,0,0,0
+standard_rag,3,1,"google/medgemma-1.5-4b-it (bfloat16, CPU)",pilot,10,10,10,10,0,1.0,0.1,0.0,,,3.915,0,0,0,0
