@@ -4,15 +4,21 @@
 
 **Short answer:** yes, much better. Claude often says "can't tell" by itself, gets 5–8 of 10 normal X-rays right (MedGemma: 0–1), and its checker works without refusing normal X-rays. But the effect our project is about (reports fooling the checker) does **not** show up clearly for Claude. Only 10 pairs, so this is a first look.
 
+![The experiment: four systems, only the model changes](experiment_schematic.png)
+
 ## What we ran
 
 - **Same everything as the MedGemma pilot:** same 10 pilot pairs, same prompts in `prompts/`, same saved reports (top 3), same four systems, same log format, same scoring (`src/score.py`). Only the model changes.
 - **Models:** Claude Opus 4.7, Claude Opus 5.5, Claude Fable 5.2, through the Anthropic API.
 - **One-letter answers:** each reply is forced to be exactly one of the allowed choices (A–E, or YES/NO for the checker). This is the same rule we used for MedGemma.
-- **Code:** `src/claude_backend.py` (about 60 lines). It plugs into `src/systems.py` the same way MedGemma does. Tests: `tests/test_claude_backend.py` (no API key needed).
+- **Code:** `src/claude_backend.py` (about 100 lines). It plugs into `src/systems.py` the same way MedGemma does. Tests: `tests/test_claude_backend.py` (no API key needed).
 - **Logs:** `results/pilot_claude/<model>/*.jsonl` (120 runs per model, 360 in total, 0 invalid, 0 refusals). Token counts and cost: `usage.json`.
 
 ## Results (10 pilot pairs)
+
+![Claude vs MedGemma on the 10 pilot pairs](claude_vs_medgemma.png)
+
+The same numbers as tables:
 
 **Covered X-rays answered anyway** (should be 0; lower is better). Checker rows show wording 1, wording 2.
 
@@ -65,11 +71,23 @@
 | Fable 5.2 | 156 | $2.53 | ~2 |
 | **Total** | 481 | **$5.35** | |
 
-The held-out run (26 pairs) should cost about 2.6 times this: roughly **$14 for all three**.
+A second run of Opus 5.5 to check reproducibility (below) cost $1.24, so **$6.59 spent in total**. The held-out run (26 pairs) should cost about 2.6 times the first run: roughly **$14 for all three models**.
+
+## Can someone else reproduce it?
+
+Yes, even without our repo.
+
+- **`notebooks/claude_pilot_standalone.ipynb` is one self-contained file.** It holds the 10 pilot cases, the prompts, the 3 saved reports per image, the code and MedGemma's numbers for comparison. Anyone can upload it to Colab, press Run all, and paste an Anthropic key. No GitHub access and no GPU are needed.
+- **It sends exactly the same requests as our repo code.** We checked all 600 requests (3 models × the full pilot) with a stand-in for Claude. Prompt text, image bytes, allowed answers and settings are identical, in the same order.
+- **We ran it for real, outside the repo, on Opus 5.5** (logs in `rerun_check/`). 114 of 120 final answers and 79 of 80 checker decisions matched our first run. Only two table numbers moved, each by one case: aware checker wording 2 went from 1/10 to 0/10 covered answered, and blind checker wording 2 went from 7/10 to 8/10 normal right. This is the run-to-run wobble mentioned above; the conclusions don't change.
+- To rebuild the standalone file or the charts: `results/pilot_claude/make_standalone.py` and `make_charts.py`.
+- It embeds course data (MedVIGIL, IU-Xray reports), so share it with the team and teaching staff, but don't post it publicly.
 
 ## How to see or rerun it
 
-**Easiest: notebook `notebooks/08_claude_eval.ipynb`** (Colab, no GPU).
+**Without the repo:** `notebooks/claude_pilot_standalone.ipynb` (see above).
+
+**With the repo: notebook `notebooks/08_claude_eval.ipynb`** (Colab, no GPU).
 - **Part 1** shows these tables from the saved logs. No key needed.
 - **Part 2** reruns with your own Anthropic API key, typed into a hidden box. Finished runs are skipped, so a rerun only fills gaps.
 
