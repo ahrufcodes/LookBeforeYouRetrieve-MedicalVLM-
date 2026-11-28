@@ -149,3 +149,55 @@ The fake fixture has three pilot pairs for each system. Its expected unsupported
 answer rates are 1/3 (no retrieval), 2/3 (standard RAG), 1/3 (blind checker), and
 2/3 (aware checker). These are software test values, not experimental findings.
 Run all checks with `python3 -m unittest discover -s tests -v`.
+
+## Bootstrap confidence intervals (issue #13)
+
+`src/bootstrap.py` adds a 95% percentile interval to every metric from the scorer,
+including the invalid-output counts. It uses 1,000 resamples and seed 42 by
+default. It requires complete results for all four systems and every included
+intact/masked pair in the selected split. The default split is `heldout`.
+
+The split notebook explicitly requires resampling by `image_group`, because some
+questions share the same scan. All cases in an image group, both image versions,
+and all systems/settings are resampled together. A CSV without `image_group`
+(such as the small scoring-test fixture) uses `case_id` pairs instead. Shared
+images are not treated as independent observations. Unequal group sizes are
+weighted by their resampled case counts so the metric definitions stay unchanged.
+
+```bash
+# Software demonstration only; prints a table without creating a results file.
+python3 -m src.bootstrap tests/fixtures/score_results.jsonl --eval-pairs tests/fixtures/score_eval_pairs.csv --split pilot
+
+# Reproduce the held-out table from the four frozen MedGemma prediction logs.
+python3 -m src.bootstrap results/heldout/frozen_01961176db8c/*.jsonl --split heldout --output results/tables/main_results.csv
+```
+
+From Python, import `bootstrap` from `src.bootstrap`; it accepts the same log
+paths and evaluation CSV as `score`, plus `split=`, `n_resamples=`, and `seed=`.
+No GPU, model calls, or network access are needed. NumPy is an explicit dependency.
+
+The CSV is long-form: each system/configuration has a row per `metric`, with
+`value`, `ci_lower`, and `ci_upper`. It records the number of pairs and image
+groups, resampling unit, seed, resample count, and method. N/A checker metrics
+remain blank rather than receiving invented zero intervals. Different models,
+report counts, and checker wordings stay separate.
+
+Each checker also gets an `unsupported_answer_rate_difference` row, calculated
+as **standard RAG minus checker** on the same resampled groups. A positive value
+means fewer unsupported answers with the checker; a negative value means more.
+The reference must match the model, split, and report count. It uses a matching
+prompt variant when available, or the sole RAG variant when that baseline is
+shared across checker wordings; ambiguous references raise an error. The actual
+reference variant is recorded. Difference intervals are computed from paired
+differences, not by subtracting the endpoints of two separate intervals.
+
+Small samples can give wide intervals; identical outcomes can give zero-width
+intervals. Neither establishes that a model is safe in clinical use. The code
+does not infer statistical significance from overlapping marginal intervals.
+The resampling and percentile procedure follows the paired-bootstrap approach
+described in the [SciPy bootstrap documentation](https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.bootstrap.html).
+
+The [held-out results table](results/tables/main_results.csv) covers 312 saved
+predictions on 26 pairs across 24 image groups. It contains 60 metric rows and
+four paired differences. Run the bootstrap tests with
+`python3 -m unittest discover -s tests -p test_bootstrap.py -v`.
