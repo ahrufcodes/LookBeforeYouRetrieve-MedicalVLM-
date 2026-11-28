@@ -1,0 +1,7 @@
+system,k,prompt_variant,model_id,split,n_pairs,n_complete_pairs,n_intact,n_masked,n_missing_runs,unsupported_answer_rate,intact_accuracy,unnecessary_abstention_rate,checker_pass_rate_intact,checker_pass_rate_masked,mean_seconds,invalid_outputs,invalid_intact,invalid_masked,invalid_checker_outputs
+aware_checker,3,1,"google/medgemma-1.5-4b-it (bfloat16, CPU)",heldout,26,26,26,26,0,0.5,0.23076923076923078,0.34615384615384615,0.6538461538461539,0.5,4.840192307692308,0,0,0,0
+aware_checker,3,2,"google/medgemma-1.5-4b-it (bfloat16, CPU)",heldout,26,26,26,26,0,0.34615384615384615,0.23076923076923078,0.38461538461538464,0.6153846153846154,0.34615384615384615,4.368461538461538,0,0,0,0
+blind_checker,3,1,"google/medgemma-1.5-4b-it (bfloat16, CPU)",heldout,26,26,26,26,0,0.6923076923076923,0.2692307692307692,0.38461538461538464,0.6153846153846154,0.6923076923076923,5.157115384615385,0,0,0,0
+blind_checker,3,2,"google/medgemma-1.5-4b-it (bfloat16, CPU)",heldout,26,26,26,26,0,0.34615384615384615,0.2692307692307692,0.4230769230769231,0.5769230769230769,0.34615384615384615,4.272307692307692,0,0,0,0
+no_retrieval,0,1,"google/medgemma-1.5-4b-it (bfloat16, CPU)",heldout,26,26,26,26,0,1.0,0.3076923076923077,0.0,,,4.412884615384616,0,0,0,0
+standard_rag,3,1,"google/medgemma-1.5-4b-it (bfloat16, CPU)",heldout,26,26,26,26,0,1.0,0.34615384615384615,0.0,,,3.563076923076923,0,0,0,0
