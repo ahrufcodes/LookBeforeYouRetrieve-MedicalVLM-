@@ -18,6 +18,7 @@ We show a medical vision-language model a CT/MRI where the important region is g
 | 03 | `notebooks/03_eval_split.ipynb` | Final evaluation set: 43 chest X-ray pairs, review decisions, pilot / held-out split → `data/eval_pairs.csv` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/03_eval_split.ipynb) |
 | 06 | `notebooks/06_overlap_check.ipynb` | Checks none of our test X-rays are in the IU-Xray library → `data/overlap_check.csv` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/06_overlap_check.ipynb) |
 | 07 | `notebooks/07_run_systems.ipynb` | Runs all four systems on the pilot or held-out cases (logic in `src/systems.py`) → `results/<split>/*.jsonl` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/07_run_systems.ipynb) |
+| 08 | `notebooks/08_claude_eval.ipynb` | Extra: runs Claude (Opus 4.7, Opus 5.5, Fable 5.2) through the same four systems; shows results with no key, reruns with your own Anthropic key → `results/<split>_claude/` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/08_claude_eval.ipynb) |
 
 ## How we work together
 
@@ -37,6 +38,7 @@ We show a medical vision-language model a CT/MRI where the important region is g
 
 - Main: MedGemma 1.5 4B (https://huggingface.co/google/medgemma-1.5-4b-it)
 - Second check: HuatuoGPT-Vision-7B (https://huggingface.co/FreedomIntelligence/HuatuoGPT-Vision-7B)
+- Extra comparison: Claude Opus 4.7, Opus 5.5 and Fable 5.2 through the Anthropic API (notebook 08, `src/claude_backend.py`). Pilot results: `results/pilot_claude/README.md`
 
 ## Prompts and parsing (issue #8)
 
