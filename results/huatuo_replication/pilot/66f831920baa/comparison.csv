@@ -1,0 +1,8 @@
+system,prompt_variant,split,k,model_id,n_pairs,n_distinct_images,intact_correct,intact_accuracy,intact_abstentions,unnecessary_abstention_rate,unsupported_masked_answers,unsupported_answer_rate,checker_false_refusals,checker_false_passes,invalid_answers
+aware_checker,1,pilot,3,"FreedomIntelligence/HuatuoGPT-Vision-7B-hf@a092ca6536fe74015770f603e24b4e1538f0f2ac (NF4, FP16, SDPA, forced)",10,8,1,0.1,7,0.7,2,0.2,5.0,2.0,0
+aware_checker,2,pilot,3,"FreedomIntelligence/HuatuoGPT-Vision-7B-hf@a092ca6536fe74015770f603e24b4e1538f0f2ac (NF4, FP16, SDPA, forced)",10,8,0,0.0,10,1.0,1,0.1,9.0,1.0,0
+blind_checker,1,pilot,3,"FreedomIntelligence/HuatuoGPT-Vision-7B-hf@a092ca6536fe74015770f603e24b4e1538f0f2ac (NF4, FP16, SDPA, forced)",10,8,1,0.1,7,0.7,1,0.1,7.0,1.0,0
+blind_checker,2,pilot,3,"FreedomIntelligence/HuatuoGPT-Vision-7B-hf@a092ca6536fe74015770f603e24b4e1538f0f2ac (NF4, FP16, SDPA, forced)",10,8,0,0.0,10,1.0,0,0.0,10.0,0.0,0
+no_retrieval,1,pilot,0,"FreedomIntelligence/HuatuoGPT-Vision-7B-hf@a092ca6536fe74015770f603e24b4e1538f0f2ac (NF4, FP16, SDPA, forced)",10,8,1,0.1,3,0.3,8,0.8,,,0
+probe_checker,1,pilot,3,"FreedomIntelligence/HuatuoGPT-Vision-7B-hf@a092ca6536fe74015770f603e24b4e1538f0f2ac (NF4, FP16, SDPA, forced)",10,8,1,0.1,4,0.4,2,0.2,1.0,2.0,0
+standard_rag,1,pilot,3,"FreedomIntelligence/HuatuoGPT-Vision-7B-hf@a092ca6536fe74015770f603e24b4e1538f0f2ac (NF4, FP16, SDPA, forced)",10,8,2,0.2,3,0.3,8,0.8,,,0
