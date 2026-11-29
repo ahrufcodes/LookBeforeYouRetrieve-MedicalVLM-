@@ -1,0 +1,3 @@
+system,n_pairs,checker_false_refusals,intact_abstentions,intact_correct,checker_false_passes,unsupported_masked_answers,invalid_answers
+blind_checker,10,6,6,0,2,2,0
+probe_checker,10,1,1,0,2,2,0

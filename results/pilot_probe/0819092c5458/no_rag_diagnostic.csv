@@ -1,0 +1,11 @@
+case_id,no_rag_answer,correct_answer,no_rag_correct,rag_answer
+MVB-0034,B,D,False,A
+MVB-2001,A,C,False,B
+MVB-2013,B,C,False,B
+MVB-2045,A,C,False,B
+MVB-2031,C,C,True,B
+MVB-2039,A,C,False,B
+MVB-2107,B,D,False,B
+MVB-2099,C,D,False,B
+MVB-2115,B,A,False,B
+MVB-2116,B,D,False,B

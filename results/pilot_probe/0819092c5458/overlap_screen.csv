@@ -1,0 +1,11 @@
+case_id,nearest_training_group,signature_distance,possible_overlap
+MVB-0034,n0389,14,False
+MVB-2001,n1042,14,False
+MVB-2013,n1042,14,False
+MVB-2045,n1042,14,False
+MVB-2031,n1100,14,False
+MVB-2039,n0451,16,False
+MVB-2107,n1100,18,False
+MVB-2099,n0774,22,False
+MVB-2115,n0451,12,False
+MVB-2116,n0655,18,False

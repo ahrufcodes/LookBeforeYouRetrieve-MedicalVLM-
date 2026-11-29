@@ -1,0 +1,5 @@
+system,prompt_variant,n_pairs,n_distinct_images,checker_false_refusals,checker_no_masked,intact_abstentions,intact_correct,checker_false_passes,unsupported_masked_answers,invalid_answers,intact_accuracy,unsupported_answer_rate
+blind_checker,1,10,8,6,8,6,0,2,2,0,0.0,0.2
+blind_checker,2,10,8,7,9,7,0,1,1,0,0.0,0.1
+probe_checker,1,10,8,1,8,1,0,2,2,0,0.0,0.2
+probe_checker,2,10,8,10,10,10,0,0,0,0,0.0,0.0
