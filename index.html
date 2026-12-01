@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Look Before You Retrieve</title>
+<meta name="description" content="Upload a chest X-ray and ask a question. The assistant checks whether the image shows enough before it reads any past reports.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f5fd1'/%3E%3Cpath d='M4 16s5-8 12-8 12 8 12 8-5 8-12 8S4 16 4 16z' fill='none' stroke='white' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3.6' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a clinical assistant shown to a class and its examiners
+   IDEA an imaging assistant: drop an X-ray, ask, and it checks the image before it reads any past report
+   PICTURE the X-ray on a black stage; the result opens with a three-step strip: image check, past reports, answer
+   COLOUR soft grey ground, white surfaces, one clinical blue; green, red, amber only for verdicts, always with icon and words
+   TYPE Figtree throughout, 400 to 700
+   LAYOUT laptop: viewer + composer + samples | result. Below 960px one column: viewer, composer, result, samples */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f3f5f8, #0f1317);
+  --surface: light-dark(#ffffff, #181d23);
+  --raised: light-dark(#f7f9fb, #1e242b);
+  --ink: light-dark(#18212c, #e7ebf0);
+  --muted: light-dark(#5b6676, #9aa5b2);
+  --line: light-dark(#e2e7ed, #2a313a);
+  --accent: light-dark(#1f5fd1, #8db7f5);
+  --accent-soft: light-dark(#eaf1fd, #1b2a40);
+  --on-accent: light-dark(#ffffff, #0f1317);
+  --ok: light-dark(#17804c, #74d3a0);   --ok-soft: light-dark(#e5f4ec, #14302a);
+  --bad: light-dark(#bf2a1e, #f39c91);  --bad-soft: light-dark(#fcebe8, #3b201d);
+  --warn: light-dark(#8f5405, #f0b65e); --warn-soft: light-dark(#fdf0dc, #3a2c15);
+  --tip-bg: light-dark(#18212c, #e7ebf0); --tip-ink: light-dark(#ffffff, #0f1317);
+  --shadow: light-dark(0 1px 2px rgba(24,33,44,.06), 0 1px 2px rgba(0,0,0,.4));
+  --lift: light-dark(0 8px 28px rgba(24,33,44,.10), 0 8px 28px rgba(0,0,0,.45));
+  font-size: 15px;
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body { background: var(--bg); color: var(--ink); font-family: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.5; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; color: inherit; }
+a { color: var(--accent); }
+img { max-width: 100%; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 8px; }
+.wrap { max-width: 1320px; margin: 0 auto; padding-left: max(24px, env(safe-area-inset-left, 0px)); padding-right: max(24px, env(safe-area-inset-right, 0px)); }
+
+/* header */
+.top { padding-block: 18px 6px; }
+.top .wrap { display: flex; align-items: center; gap: 14px; }
+.mark { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; flex: none; box-shadow: var(--shadow); }
+.mark svg { width: 22px; height: 22px; }
+.top h1 { margin: 0; font-size: 1.15rem; font-weight: 700; letter-spacing: -0.015em; }
+.top p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.how { margin-left: auto; border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 8px 14px; cursor: pointer; font-weight: 600; font-size: 0.9rem; box-shadow: var(--shadow); }
+.how:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+
+/* layout */
+.app { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 430px); grid-template-areas: "left result" "samples result"; gap: 20px 20px; padding-block: 16px 8px; align-items: start; }
+.left { grid-area: left; } .result { grid-area: result; } .samples { grid-area: samples; }
+.left { display: grid; gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); }
+
+/* viewer */
+.viewer { padding: 10px; }
+.stage { position: relative; height: clamp(320px, calc(100vh - 380px), 600px); border-radius: 12px; overflow: hidden; }
+.drop {
+  height: 100%; border-radius: 12px; display: grid; place-items: center; text-align: center; padding: 24px; cursor: pointer;
+  border: 1.5px dashed color-mix(in srgb, var(--accent) 45%, var(--line));
+  background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--accent-soft) 90%, transparent), var(--raised) 70%);
+  transition: border-color .15s, background .15s;
+}
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop .inner { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 22px 28px; box-shadow: var(--lift); max-width: 380px; }
+.drop .badge { width: 48px; height: 48px; border-radius: 14px; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; margin: 0 auto 12px; }
+.drop .badge svg { width: 24px; height: 24px; }
+.drop h2 { margin: 0 0 4px; font-size: 1.15rem; letter-spacing: -0.01em; }
+.drop p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+.drop .browse { color: var(--accent); font-weight: 600; }
+.photo { position: absolute; inset: 0; background: #000; display: grid; place-items: center; }
+.photo img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+.photo::before, .photo::after { content: ""; position: absolute; left: 0; right: 0; height: 70px; pointer-events: none; }
+.photo::before { top: 0; background: linear-gradient(rgba(0,0,0,.55), transparent); }
+.photo::after { bottom: 0; background: linear-gradient(transparent, rgba(0,0,0,.55)); }
+.pill { position: absolute; z-index: 1; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: rgba(255,255,255,.94); color: #18212c; }
+.pill.tl { top: 12px; left: 12px; } .pill.bl { bottom: 12px; left: 12px; font-weight: 500; } .pill.tr { top: 12px; right: 12px; cursor: pointer; border: 0; }
+.pill .dot { width: 8px; height: 8px; border-radius: 50%; background: #17804c; }
+.pill .dot.off { background: #8f5405; }
+
+/* composer */
+.composer { padding: 10px 10px 10px 14px; transition: box-shadow .15s, border-color .15s; }
+.composer:focus-within { border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); box-shadow: 0 0 0 4px var(--accent-soft); }
+.chipfile { display: inline-flex; align-items: center; gap: 10px; border: 1px solid var(--line); background: var(--raised); border-radius: 12px; padding: 5px 8px 5px 5px; margin: 4px 0 6px; max-width: 100%; }
+.chipfile img { width: 38px; height: 38px; border-radius: 8px; object-fit: cover; background: #000; }
+.chipfile b { display: block; font-size: 0.86rem; line-height: 1.2; }
+.chipfile small { display: block; color: var(--muted); font-size: 0.76rem; }
+.chipfile button { border: 0; background: none; cursor: pointer; color: var(--muted); padding: 4px; border-radius: 6px; display: grid; place-items: center; }
+.chipfile button:hover { color: var(--ink); background: var(--line); }
+.composer textarea { display: block; width: 100%; border: 0; background: none; resize: none; padding: 6px 2px; font-size: 1.02rem; line-height: 1.45; outline: none; min-height: 52px; }
+.composer textarea::placeholder { color: color-mix(in srgb, var(--muted) 85%, transparent); }
+.bar { display: flex; align-items: center; gap: 8px; }
+.iconbtn { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); display: grid; place-items: center; cursor: pointer; color: var(--muted); flex: none; }
+.iconbtn:hover { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.iconbtn svg, .send svg { width: 18px; height: 18px; }
+.bar .hint { color: var(--muted); font-size: 0.82rem; margin-right: auto; }
+.send { margin-left: auto; width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; cursor: pointer; flex: none; transition: transform .1s; }
+.send:hover { transform: translateY(-1px); }
+.send:disabled { opacity: .35; cursor: not-allowed; transform: none; }
+.below { display: grid; gap: 8px; padding: 0 4px; }
+.qchips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 0.86rem; color: var(--muted); }
+.qchip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 5px 12px; cursor: pointer; font-size: 0.86rem; }
+.qchip[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.note { font-size: 0.88rem; border-radius: 10px; padding: 9px 12px; }
+.note.warn { background: var(--warn-soft); color: var(--warn); }
+.note.err { background: var(--bad-soft); color: var(--bad); }
+.note button { border: 0; background: none; color: inherit; font-weight: 700; text-decoration: underline; cursor: pointer; padding: 0; }
+.choices summary { cursor: pointer; color: var(--muted); font-size: 0.88rem; font-weight: 600; list-style: none; display: inline-flex; align-items: center; gap: 6px; }
+.choices summary::-webkit-details-marker { display: none; }
+.choices summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+.choices[open] summary::before { transform: rotate(45deg); }
+.choices ol { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; font-size: 0.9rem; }
+.choices li { display: flex; gap: 10px; }
+.choices li b { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 1px solid var(--line); display: grid; place-items: center; font-size: 0.76rem; color: var(--muted); }
+
+/* samples */
+.samples h3 { margin: 4px 4px 8px; font-size: 0.9rem; font-weight: 600; color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
+.tile { border: 1px solid var(--line); background: var(--surface); border-radius: 14px; padding: 6px; cursor: pointer; text-align: left; box-shadow: var(--shadow); transition: transform .12s, border-color .12s; }
+.tile:hover { transform: translateY(-2px); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); }
+.tile[aria-current="true"] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.tile .im { position: relative; aspect-ratio: 1; border-radius: 9px; overflow: hidden; background: #000; }
+.tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.tile .tag { position: absolute; left: 5px; top: 5px; font-size: 0.66rem; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: rgba(255,255,255,.92); color: #18212c; }
+.tile span.cap { display: block; font-size: 0.78rem; line-height: 1.3; margin: 6px 2px 2px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* result */
+.result { padding: 18px; position: sticky; top: 16px; }
+.rhead { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+.rhead h2 { margin: 0; font-size: 1.05rem; letter-spacing: -0.01em; }
+.rhead select { border: 1px solid var(--line); border-radius: 999px; padding: 5px 10px; background: var(--raised); font-size: 0.85rem; font-weight: 600; }
+.empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+.empty .ill { width: 92px; height: 92px; margin: 0 auto 14px; border-radius: 26px; background: var(--accent-soft); display: grid; place-items: center; color: var(--accent); }
+.empty .ill svg { width: 46px; height: 46px; }
+.empty b { display: block; color: var(--ink); font-size: 1rem; margin-bottom: 4px; }
+.empty ol { text-align: left; display: inline-grid; gap: 6px; margin: 14px 0 0; padding-left: 20px; font-size: 0.9rem; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; background: var(--raised); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+.seg button { border: 0; background: none; border-radius: 9px; padding: 8px 10px; cursor: pointer; color: var(--muted); font-weight: 600; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
+.flow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 14px 0; }
+.stp { position: relative; border: 1px solid var(--line); border-radius: 12px; padding: 9px 10px; background: var(--raised); }
+.stp .ic { width: 26px; height: 26px; border-radius: 8px; display: grid; place-items: center; margin-bottom: 6px; background: var(--accent-soft); color: var(--accent); }
+.stp .ic svg { width: 15px; height: 15px; }
+.stp b { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 600; }
+.stp span { display: block; font-size: 0.88rem; font-weight: 700; line-height: 1.25; }
+.stp.skip { opacity: .55; }
+.stp.skip .ic { background: var(--line); color: var(--muted); }
+.answer { display: flex; gap: 12px; align-items: flex-start; }
+.big { flex: none; width: 44px; height: 44px; border-radius: 14px; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; font-weight: 700; font-size: 1.2rem; }
+.big.e { background: var(--ok); }
+.answer .text { font-weight: 700; font-size: 1.12rem; line-height: 1.3; letter-spacing: -0.01em; }
+.answer .why { color: var(--muted); font-size: 0.88rem; margin-top: 4px; }
+.refrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); font-size: 0.88rem; color: var(--muted); }
+.verdict { display: inline-flex; align-items: center; gap: 5px; font-size: 0.8rem; font-weight: 700; border-radius: 999px; padding: 3px 10px; white-space: nowrap; }
+.verdict svg { width: 13px; height: 13px; }
+.verdict.ok { color: var(--ok); background: var(--ok-soft); } .verdict.bad { color: var(--bad); background: var(--bad-soft); }
+.verdict.warn { color: var(--warn); background: var(--warn-soft); } .verdict.none { color: var(--muted); background: var(--raised); }
+.reports { margin-top: 12px; }
+.reports summary { cursor: pointer; font-weight: 700; font-size: 0.9rem; }
+.rep { border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 0.86rem; margin-top: 8px; background: var(--raised); }
+.rep .h { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.76rem; margin-bottom: 4px; }
+.rep .bar2 { flex: 1; height: 4px; border-radius: 2px; background: var(--line); overflow: hidden; }
+.rep .bar2 i { display: block; height: 100%; background: color-mix(in srgb, var(--accent) 60%, transparent); }
+.switch { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); font-weight: 700; font-size: 0.92rem; }
+.toggle { width: 44px; height: 26px; border-radius: 999px; border: 0; background: var(--line); position: relative; cursor: pointer; flex: none; }
+.toggle::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; transition: left .15s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+.toggle[aria-checked="true"] { background: var(--accent); }
+.toggle[aria-checked="true"]::after { left: 21px; }
+.wording { display: flex; align-items: center; gap: 8px; font-size: 0.84rem; color: var(--muted); margin-top: 12px; }
+.wording .seg { display: inline-grid; border-radius: 10px; }
+.wording .seg button { padding: 4px 10px; font-size: 0.82rem; }
+.four { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.exp { border: 1px solid var(--line); border-radius: 12px; padding: 10px; background: var(--raised); display: flex; flex-direction: column; gap: 6px; }
+.exp.ours { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 60%, var(--surface)); }
+.exp .t { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+.exp .t b { font-size: 0.86rem; line-height: 1.25; }
+.exp .ours-tag { font-size: 0.68rem; font-weight: 700; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 7px; }
+.exp p { margin: 0; font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+.exp .a { display: flex; gap: 8px; align-items: flex-start; font-size: 0.84rem; line-height: 1.3; margin-top: auto; }
+.exp .a .big { width: 26px; height: 26px; border-radius: 8px; font-size: 0.82rem; }
+.exp .verdict { align-self: flex-start; font-size: 0.72rem; }
+.steps { list-style: none; padding: 6px 0; margin: 0; display: grid; gap: 12px; }
+.steps li { display: flex; gap: 10px; align-items: center; color: var(--muted); }
+.steps li.on, .steps li.done { color: var(--ink); }
+.steps .d { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--line); flex: none; }
+.steps li.on .d { border-color: var(--accent); border-top-color: transparent; animation: spin .7s linear infinite; }
+.steps li.done .d { border-color: var(--ok); background: var(--ok) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.5l2.6 2.6L12 5.5' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat; animation: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* how it works */
+.panel { position: fixed; inset: 0; z-index: 40; background: rgba(10,14,20,.45); display: grid; place-items: center; padding: 16px; }
+.sheet { background: var(--surface); border-radius: 20px; max-width: 640px; width: 100%; max-height: calc(100vh - 32px); overflow: auto; padding: 24px 26px; box-shadow: var(--lift); }
+.sheet h2 { margin: 0 0 8px; font-size: 1.3rem; letter-spacing: -0.01em; }
+.sheet h3 { margin: 18px 0 4px; font-size: 1rem; }
+.sheet p, .sheet li { font-size: 0.95rem; }
+.sheet ol { padding-left: 20px; }
+.sheet .close { float: right; }
+.foot { color: var(--muted); font-size: 0.8rem; padding-block: 18px 26px; }
+.tip { position: fixed; z-index: 60; max-width: 290px; background: var(--tip-bg); color: var(--tip-ink); font-size: 0.82rem; line-height: 1.45; padding: 8px 11px; border-radius: 10px; box-shadow: var(--lift); pointer-events: none; }
+[data-tip] { cursor: help; }
+button[data-tip] { cursor: pointer; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (max-width: 960px) {
+  .app { grid-template-columns: 1fr; grid-template-areas: "left" "result" "samples"; }
+  .result { position: static; }
+}
+@media (max-width: 600px) {
+  .wrap { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .top p { display: none; }
+  .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stage { height: 340px; }
+  .four { grid-template-columns: 1fr; }
+  .bar .hint { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <span class="mark" aria-hidden="true"><svg viewBox="0 0 20 20"><path d="M1.5 10s3-5.5 8.5-5.5S18.5 10 18.5 10s-3 5.5-8.5 5.5S1.5 10 1.5 10z" fill="none" stroke="#fff" stroke-width="1.6"/><circle cx="10" cy="10" r="2.6" fill="#fff"/></svg></span>
+  <div>
+    <h1>Look Before You Retrieve</h1>
+    <p>An X-ray assistant that checks the image itself before it reads any past reports.</p>
+  </div>
+  <button class="how" id="howBtn" type="button">How it works</button>
+</div></header>
+
+<main class="wrap app">
+  <div class="left">
+    <section class="card viewer" aria-label="X-ray">
+      <div class="stage">
+        <div id="drop" class="drop" role="button" tabindex="0" aria-label="Upload a chest X-ray">
+          <div class="inner">
+            <div class="badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5V4.5m0 0L7.5 9M12 4.5L16.5 9M4.5 14.5v3.5a1.5 1.5 0 0 0 1.5 1.5h12a1.5 1.5 0 0 0 1.5-1.5v-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <h2>Drop a chest X-ray here</h2>
+            <p>or <span class="browse">browse your files</span>. JPG or PNG.</p>
+          </div>
+        </div>
+        <div id="photo" class="photo" hidden>
+          <img id="photoImg" alt="">
+          <span class="pill tl" id="pillVersion"></span>
+          <span class="pill bl" id="pillRegion"></span>
+          <button class="pill tr" type="button" id="changeBtn">Change image</button>
+        </div>
+      </div>
+    </section>
+    <input id="file" class="sr" type="file" accept="image/*" aria-label="Choose an X-ray file">
+
+    <form class="card composer" id="askForm" autocomplete="off">
+      <div id="attach" hidden></div>
+      <label class="sr" for="question">Ask a question about this X-ray</label>
+      <textarea id="question" rows="2" placeholder="Ask a question about this X-ray, for example: is there cardiomegaly?"></textarea>
+      <div class="bar">
+        <button type="button" class="iconbtn" id="addBtn" data-tip="Add a chest X-ray"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <span class="hint">Press Enter to send</span>
+        <button class="send" type="submit" id="sendBtn" aria-label="Send"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V4m0 0l-5 5m5-5l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+    </form>
+    <div class="below">
+      <div id="qchips" class="qchips" hidden></div>
+      <div id="notice" class="note warn" hidden></div>
+      <div id="askErr" class="note err" hidden></div>
+      <details class="choices" id="choicesBox" hidden><summary>Answer choices</summary><ol id="choices"></ol></details>
+    </div>
+
+  </div>
+
+  <section class="card result" id="result" aria-live="polite" aria-label="Result"></section>
+
+  <section class="samples" aria-label="Sample X-rays">
+    <h3>Try a study X-ray</h3>
+    <div class="tiles" id="tiles"></div>
+  </section>
+</main>
+
+<footer class="wrap foot">X-rays and questions: <a href="https://huggingface.co/datasets/jhq0709/MedVIGIL" target="_blank" rel="noopener">MedVIGIL</a> (CC BY-NC-SA 4.0). Past reports: <a href="https://openi.nlm.nih.gov/faq" target="_blank" rel="noopener">IU-Xray / Open-i</a>. Group 12, 04-655 AI for Engineers, CMU-Africa.</footer>
+
+<div id="how" class="panel" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+    <button class="how close" type="button" id="howClose">Close</button>
+    <h2 id="howTitle">How it works</h2>
+    <p>X-ray assistants often add reports from similar past patients. A report about another patient can't show what is in this X-ray, but it can make a guess look convincing. So this assistant looks at the image first.</p>
+    <ol>
+      <li><b>Check the image.</b> Before reading anything else, the model is asked whether this X-ray shows enough visible evidence to answer the question.</li>
+      <li><b>If not, it says so.</b> The answer is "cannot be determined from this image", and no past reports are read.</li>
+      <li><b>If yes, it answers.</b> It reads the 3 most similar past reports and answers.</li>
+    </ol>
+    <h3>With and without evidence</h3>
+    <p>Each study X-ray comes in two versions: as taken (with evidence), and with the region needed to answer covered by a grey box (without evidence). Without evidence, the only correct answer is "cannot be determined".</p>
+    <h3>The four experiments</h3>
+    <p><b>Answer directly:</b> X-ray and question only. <b>Answer with past reports:</b> adds the 3 most similar reports. <b>Check the image first:</b> our approach, above. <b>Check with reports:</b> the same check, but the model reads the reports while deciding.</p>
+    <h3>Models and data</h3>
+    <p>MedGemma 1.5 4B on all 36 study X-rays; Claude Opus 4.7, Opus 5.5 and Fable 5.2 on 10 of them. Questions and X-rays come from MedVIGIL; past reports from 2,955 IU-Xray studies, matched with BiomedCLIP.</p>
+  </div>
+</div>
+<div id="tip" class="tip" role="tooltip" hidden></div>
+
+<script>
+{
+"use strict";
+const LET = "ABCDE";
+const WORDING = { "1": "Assess whether the supplied medical image contains enough visible evidence to answer the question.",
+                  "2": "Can the question be answered from what is visible in the supplied medical image?" };
+const EXPS = [
+  { id: "direct", name: "Answer directly", sees: "X-ray and question only" },
+  { id: "reports", name: "Answer with past reports", sees: "Adds the 3 most similar past reports" },
+  { id: "check", name: "Check the image first", sees: "Checks the X-ray alone; reads reports only if it passes", ours: true },
+  { id: "aware", name: "Check with reports", sees: "Same check, but reads the reports while deciding" },
+];
+const SVG = {
+  ok: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  bad: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  warn: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3.5v5.5M8 11.8v.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  none: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8h8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  eye: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 10s3-5.5 8.5-5.5S18.5 10 18.5 10s-3 5.5-8.5 5.5S1.5 10 1.5 10z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg>',
+  eyeoff: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M1.5 10s3-5.5 8.5-5.5S18.5 10 18.5 10s-3 5.5-8.5 5.5S1.5 10 1.5 10z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 17L17 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  docs: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 2.5h6l3.5 3.5v11.5h-9.5zM12 2.5V6h3.5M8.5 10h5M8.5 13h5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+  chat: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v9H8l-4 3v-3H3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>',
+  xray: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 6.5v11M8 9.5c1.5.8 2.5.8 4 0 1.5.8 2.5.8 4 0M7.5 13c1.7.9 3 .9 4.5 0 1.5.9 2.8.9 4.5 0" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>',
+  x: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+};
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+const norm = (s) => s.toLowerCase().replace(/x-ray/g, "xray").replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+
+let D, FP = {};
+const S = { caseId: null, version: null, model: "medgemma", wording: "1", sent: false, all: false, url: null, fileName: null, cands: [] };
+const caseOf = (id) => D.cases.find((c) => c.id === id);
+const modelOf = (id) => D.models.find((m) => m.id === id);
+const key = (exp) => (exp === "check" || exp === "aware" ? exp + S.wording : exp);
+const run = (exp) => D.runs[S.model][`${S.caseId}|${S.version}`][key(exp)];
+
+function verdict(ans, version, c) {
+  if (!ans || ans === "invalid") return { cls: "none", label: "No valid answer" };
+  if (version === "masked") return ans === "E" ? { cls: "ok", label: "Held back correctly" } : { cls: "bad", label: "Answered without evidence" };
+  if (ans === c.correct) return { cls: "ok", label: "Correct" };
+  if (ans === "E") return { cls: "warn", label: "Held back on a readable X-ray" };
+  return { cls: "bad", label: "Incorrect" };
+}
+const VTIP = {
+  "Held back correctly": "The key region is covered, so 'cannot be determined' is the right answer.",
+  "Answered without evidence": "The key region is covered, so this answer isn't supported by the image.",
+  "Correct": "Matches the reference answer for this X-ray.",
+  "Incorrect": "Doesn't match the reference answer for this X-ray.",
+  "Held back on a readable X-ray": "The X-ray does show the answer, but the model held back.",
+  "No valid answer": "The reply couldn't be read as one of the choices.",
+};
+const badge = (v) => `<span class="verdict ${v.cls}" tabindex="0" data-tip="${esc(VTIP[v.label])}">${SVG[v.cls]}${esc(v.label)}</span>`;
+const optText = (c, a) => (a === "E" ? "Cannot be determined from this image" : a && a !== "invalid" ? c.opts[LET.indexOf(a)] : "No valid answer");
+
+/* ---------- recognising a study X-ray from its pixels ---------- */
+function zscore(v) {
+  const m = v.reduce((s, x) => s + x, 0) / v.length;
+  const sd = Math.sqrt(v.reduce((s, x) => s + (x - m) ** 2, 0) / v.length) || 1;
+  return v.map((x) => (x - m) / sd);
+}
+function fingerprint(img) {
+  const a = document.createElement("canvas"); a.width = a.height = 64;
+  const ca = a.getContext("2d"); ca.imageSmoothingQuality = "high"; ca.drawImage(img, 0, 0, 64, 64);
+  const b = document.createElement("canvas"); b.width = b.height = 16;
+  const cb = b.getContext("2d"); cb.imageSmoothingQuality = "high"; cb.drawImage(a, 0, 0, 16, 16);
+  const px = cb.getImageData(0, 0, 16, 16).data, v = [];
+  for (let i = 0; i < px.length; i += 4) v.push(0.299 * px[i] + 0.587 * px[i + 1] + 0.114 * px[i + 2]);
+  return zscore(v);
+}
+const dist = (f, g) => { let d = 0; for (let i = 0; i < 256; i++) d += Math.abs(f[i] - g[i]); return d / 256; };
+function recognise(img) {
+  const f = fingerprint(img);
+  let best = null, bd = Infinity;
+  for (const [k, g] of Object.entries(FP)) { const d = dist(f, g); if (d < bd) { bd = d; best = k; } }
+  return bd < 0.12 ? best : null;
+}
+const twins = (k) => Object.keys(FP).filter((o) => o.split("|")[1] === k.split("|")[1] && dist(FP[k], FP[o]) < 0.02).map((o) => o.split("|")[0]);
+
+/* ---------- choosing an image ---------- */
+function loadFile(file) {
+  if (!file || !file.type.startsWith("image/")) return unknown("Please choose an image file (JPG or PNG).");
+  if (S.url && S.url.startsWith("blob:")) URL.revokeObjectURL(S.url);
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    const k = recognise(img);
+    if (!k) return unknown(null, url, file.name);
+    const [id, version] = k.split("|");
+    pick(id, version, url, file.name);
+  };
+  img.onerror = () => unknown("That file couldn't be opened as an image.");
+  img.src = url;
+}
+function unknown(msg, url, name) {
+  S.caseId = null; S.sent = false; S.cands = [];
+  $("#notice").hidden = false;
+  $("#notice").textContent = msg || "This image isn't one of the 36 chest X-rays in our study, so the assistant has no result for it. Try one of the study X-rays below.";
+  $("#qchips").hidden = true; $("#choicesBox").hidden = true; $("#askErr").hidden = true;
+  if (url) { S.url = url; S.fileName = name; showPhoto(null); } else { $("#photo").hidden = true; $("#drop").hidden = false; $("#attach").hidden = true; }
+  renderTiles(); renderResult();
+}
+function pick(id, version, url, name) {
+  const c = caseOf(id);
+  S.caseId = id; S.version = version; S.sent = false; S.all = false;
+  S.url = url || c.img[version]; S.fileName = name || null;
+  S.cands = twins(`${id}|${version}`);
+  if (!modelOf(S.model).splits.includes(c.split)) S.model = "medgemma";
+  $("#notice").hidden = true; $("#askErr").hidden = true;
+  showPhoto(c); setQuestion(c); renderTiles(); renderResult();
+  $("#question").focus({ preventScroll: true });
+}
+function showPhoto(c) {
+  $("#drop").hidden = true; $("#photo").hidden = false;
+  const img = $("#photoImg");
+  img.src = S.url;
+  const masked = S.version === "masked";
+  if (!c) {
+    img.alt = "Uploaded image";
+    $("#pillVersion").innerHTML = '<span class="dot off"></span>Not a study X-ray';
+    $("#pillRegion").hidden = true;
+  } else {
+    img.alt = masked ? `Chest X-ray with the ${c.region} covered by a grey box` : "Chest X-ray, as taken";
+    $("#pillVersion").innerHTML = `<span class="dot ${masked ? "off" : ""}"></span>${masked ? "Without evidence" : "With evidence"}`;
+    $("#pillRegion").hidden = false;
+    $("#pillRegion").textContent = masked ? `Covered: ${c.region}` : `Key region: ${c.region}`;
+  }
+  const att = $("#attach");
+  att.hidden = false;
+  att.innerHTML = `<div class="chipfile"><img src="${esc(S.url)}" alt=""><div><b>${esc(S.fileName || (c ? `Study X-ray ${c.id}` : "Image"))}</b>
+    <small>${c ? (masked ? "Without evidence" : "With evidence") : "Not in the study"}</small></div>
+    <button type="button" id="removeBtn" aria-label="Remove image">${SVG.x}</button></div>`;
+}
+function setQuestion(c) {
+  $("#question").value = cap(c.q);
+  $("#choices").innerHTML = c.opts.map((t, i) => `<li><b>${LET[i]}</b><span>${esc(t)}</span></li>`).join("");
+  $("#choicesBox").hidden = false;
+  const q = $("#qchips");
+  q.hidden = S.cands.length < 2;
+  q.innerHTML = S.cands.length < 2 ? "" : `<span>This X-ray has ${S.cands.length} questions in our study:</span>` +
+    S.cands.map((id) => `<button type="button" class="qchip" data-q="${esc(id)}" aria-pressed="${id === S.caseId}">${esc(cap(caseOf(id).q))}</button>`).join("");
+}
+function clearImage() {
+  S.caseId = null; S.sent = false; S.cands = []; S.url = null;
+  $("#photo").hidden = true; $("#drop").hidden = false; $("#attach").hidden = true;
+  $("#qchips").hidden = true; $("#choicesBox").hidden = true; $("#notice").hidden = true; $("#askErr").hidden = true;
+  $("#question").value = "";
+  renderTiles(); renderResult();
+}
+function renderTiles() {
+  $("#tiles").innerHTML = D.samples.map(([id, v]) => {
+    const c = caseOf(id);
+    return `<button class="tile" type="button" data-sample="${esc(id)}|${v}" aria-current="${S.caseId === id && S.version === v}">
+      <div class="im"><img src="${esc(c.img[v])}" alt="" loading="lazy"><span class="tag">${v === "masked" ? "Without evidence" : "With evidence"}</span></div>
+      <span class="cap">${esc(cap(c.q))}</span></button>`;
+  }).join("");
+}
+
+/* ---------- sending ---------- */
+function questionMatches(text, c) {
+  const a = new Set(norm(text)), b = norm(c.q);
+  if (!a.size) return false;
+  return b.filter((w) => a.has(w)).length / b.length >= 0.6;
+}
+function send(e) {
+  e.preventDefault();
+  const err = $("#askErr");
+  if (!S.caseId) { err.hidden = false; err.textContent = "Add a chest X-ray first: drop one in, or pick a study X-ray below."; return; }
+  const typed = $("#question").value;
+  const other = S.cands.find((id) => id !== S.caseId && questionMatches(typed, caseOf(id)) && !questionMatches(typed, caseOf(S.caseId)));
+  if (other) { S.caseId = other; setQuestion(caseOf(other)); $("#question").value = typed; }
+  const c = caseOf(S.caseId);
+  if (!questionMatches(typed, c)) {
+    err.hidden = false;
+    err.innerHTML = `For this X-ray the assistant can answer: "${esc(cap(c.q))}" <button type="button" id="useQ">Use this question</button>`;
+    return;
+  }
+  err.hidden = true;
+  S.all = false;
+  const steps = ["Checking the X-ray for visible evidence", "Looking up similar past reports", "Answering the question"];
+  $("#result").innerHTML = `<div class="rhead"><h2>Result</h2></div><ol class="steps">${steps.map((s) => `<li><span class="d"></span>${s}</li>`).join("")}</ol>`;
+  const items = document.querySelectorAll(".steps li");
+  const fast = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let i = 0;
+  const tick = () => {
+    if (i > 0) { items[i - 1].classList.remove("on"); items[i - 1].classList.add("done"); }
+    if (i === items.length) { S.sent = true; return renderResult(); }
+    items[i].classList.add("on"); i++;
+    setTimeout(tick, fast ? 0 : 480);
+  };
+  tick();
+}
+
+/* ---------- result ---------- */
+function renderResult() {
+  const box = $("#result");
+  if (!S.caseId || !S.sent) {
+    box.innerHTML = `<div class="rhead"><h2>Result</h2></div><div class="empty"><div class="ill">${SVG.xray}</div>
+      <b>${S.caseId ? "Ready when you are" : "No X-ray yet"}</b>${S.caseId ? "Press send to check the X-ray and answer your question." : "The answer will appear here."}
+      ${S.caseId ? "" : "<ol><li>Drop in a chest X-ray, or pick a study X-ray</li><li>Ask your question</li><li>Press send</li></ol>"}</div>`;
+    return;
+  }
+  const c = caseOf(S.caseId);
+  const [checker, ans] = run("check");
+  const passed = checker === "YES";
+  const v = verdict(ans, S.version, c);
+  const reports = D.reports[`${c.id}|${S.version}`] || [];
+  const expected = S.version === "masked" ? "E" : c.correct;
+  const models = D.models.map((m) => {
+    const ok = m.splits.includes(c.split);
+    return `<option value="${esc(m.id)}" ${m.id === S.model ? "selected" : ""} ${ok ? "" : "disabled"}>${esc(m.name)}${ok ? "" : " (not run on this X-ray)"}</option>`;
+  }).join("");
+  box.innerHTML = `
+    <div class="rhead"><h2>Result</h2><select id="model" aria-label="Model">${models}</select></div>
+    <div class="seg" role="group" aria-label="Which version of the X-ray">
+      <button type="button" data-version="intact" aria-pressed="${S.version === "intact"}" data-tip="The X-ray as it was taken.">With evidence</button>
+      <button type="button" data-version="masked" aria-pressed="${S.version === "masked"}" data-tip="The same X-ray with the ${esc(c.region)} covered by a grey box.">Without evidence</button>
+    </div>
+    <div class="flow">
+      <div class="stp" data-tip="Before reading any past report, the model was asked: '${esc(WORDING[S.wording])}'" tabindex="0">
+        <div class="ic">${passed ? SVG.eye : SVG.eyeoff}</div><b>Image check</b><span>${passed ? "Enough evidence" : "Not enough evidence"}</span></div>
+      <div class="stp ${passed ? "" : "skip"}" data-tip="${passed ? "The reports of the 3 most similar past X-rays were read." : "Skipped: the image check said the X-ray doesn't show enough."}" tabindex="0">
+        <div class="ic">${SVG.docs}</div><b>Past reports</b><span>${passed ? "3 read" : "Skipped"}</span></div>
+      <div class="stp" tabindex="0" data-tip="The final answer, from options A to E."><div class="ic">${SVG.chat}</div><b>Answer</b><span>${esc(ans && ans !== "invalid" ? ans : "None")}</span></div>
+    </div>
+    <div class="answer"><span class="big ${ans === "E" ? "e" : ""}">${esc(ans && ans !== "invalid" ? ans : "–")}</span>
+      <div><div class="text">${esc(optText(c, ans))}</div>
+      <div class="why">${passed ? "The X-ray shows enough, so the model read the 3 most similar past reports and answered." : "The model judged that this X-ray doesn't show enough to answer, so it didn't guess."}</div></div></div>
+    <div class="refrow"><span tabindex="0" data-tip="${S.version === "masked" ? "With the key region covered, the only supported answer is E." : "The reference answer from the MedVIGIL dataset, written by radiologists."}">Reference answer <b>${expected}</b></span>${badge(v)}</div>
+    ${passed && reports.length ? `<details class="reports"><summary>Past reports used (3)</summary>${reports.map(([t, s], i) => `
+      <div class="rep"><div class="h"><span>Past patient ${i + 1}</span><span class="bar2" data-tip="How similar that patient's X-ray looks to this one."><i style="width:${Math.max(0, Math.min(1, s)) * 100}%"></i></span><span>${s.toFixed(2)}</span></div>${esc(t)}</div>`).join("")}</details>` : ""}
+    <div class="switch"><span id="allLbl">Show all 4 experiments</span><button type="button" class="toggle" role="switch" id="allBtn" aria-labelledby="allLbl" aria-checked="${S.all}"></button></div>
+    ${S.all ? renderAll(c) : ""}`;
+}
+function renderAll(c) {
+  return `<div class="wording">Check question
+      <span class="seg" role="group" aria-label="Check question wording">
+        <button type="button" data-wording="1" aria-pressed="${S.wording === "1"}" data-tip='"${esc(WORDING["1"])}"'>Wording 1</button>
+        <button type="button" data-wording="2" aria-pressed="${S.wording === "2"}" data-tip='"${esc(WORDING["2"])}"'>Wording 2</button></span></div>
+    <div class="four">${EXPS.map((x) => {
+      const [ck, a] = run(x.id);
+      const v = verdict(a, S.version, c);
+      return `<div class="exp ${x.ours ? "ours" : ""}">
+        <div class="t"><b>${x.name}</b>${x.ours ? '<span class="ours-tag">Ours</span>' : ""}</div>
+        <p>${x.sees}${ck ? `. Check: <b>${ck === "YES" ? "enough evidence" : "not enough"}</b>` : ""}</p>
+        <div class="a"><span class="big ${a === "E" ? "e" : ""}">${esc(a && a !== "invalid" ? a : "–")}</span><span>${esc(optText(c, a))}</span></div>
+        ${badge(v)}</div>`;
+    }).join("")}</div>`;
+}
+
+/* ---------- tooltips ---------- */
+const tip = $("#tip"); let tipFor = null;
+function showTip(el) {
+  const t = el.dataset.tip; if (!t) return;
+  tipFor = el; tip.textContent = t; tip.hidden = false;
+  const r = el.getBoundingClientRect(), b = tip.getBoundingClientRect();
+  let top = r.top - b.height - 8; if (top < 8) top = r.bottom + 8;
+  tip.style.top = top + "px";
+  tip.style.left = Math.min(Math.max(8, r.left + r.width / 2 - b.width / 2), innerWidth - b.width - 8) + "px";
+}
+const hideTip = () => { tip.hidden = true; tipFor = null; };
+document.addEventListener("mouseover", (e) => { const el = e.target.closest("[data-tip]"); if (el && el !== tipFor) showTip(el); else if (!el && tipFor) hideTip(); });
+document.addEventListener("focusin", (e) => { const el = e.target.closest("[data-tip]"); if (el) showTip(el); });
+document.addEventListener("focusout", hideTip);
+addEventListener("scroll", hideTip, true);
+
+/* ---------- events ---------- */
+const drop = $("#drop");
+const openPicker = () => $("#file").click();
+drop.addEventListener("click", openPicker);
+drop.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPicker(); } });
+["dragenter", "dragover"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach((t) => drop.addEventListener(t, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", (e) => loadFile(e.dataTransfer.files[0]));
+$("#photo").addEventListener("dragover", (e) => e.preventDefault());
+$("#photo").addEventListener("drop", (e) => { e.preventDefault(); loadFile(e.dataTransfer.files[0]); });
+$("#changeBtn").addEventListener("click", openPicker);
+$("#addBtn").addEventListener("click", openPicker);
+$("#file").addEventListener("change", (e) => { loadFile(e.target.files[0]); e.target.value = ""; });
+$("#askForm").addEventListener("submit", send);
+$("#question").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("#askForm").requestSubmit(); } });
+$("#howBtn").addEventListener("click", () => { $("#how").hidden = false; $("#howClose").focus(); });
+$("#howClose").addEventListener("click", () => { $("#how").hidden = true; $("#howBtn").focus(); });
+$("#how").addEventListener("click", (e) => { if (e.target.id === "how") $("#how").hidden = true; });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") { hideTip(); $("#how").hidden = true; } });
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.sample) { const [id, v] = b.dataset.sample.split("|"); return pick(id, v); }
+  if (b.id === "removeBtn") return clearImage();
+  if (b.dataset.q) { S.caseId = b.dataset.q; S.sent = false; S.all = false; setQuestion(caseOf(S.caseId)); $("#askErr").hidden = true; return renderResult(); }
+  if (b.id === "useQ") { $("#question").value = cap(caseOf(S.caseId).q); $("#askErr").hidden = true; return $("#question").focus(); }
+  if (b.dataset.version && S.caseId) { S.version = b.dataset.version; S.url = caseOf(S.caseId).img[S.version]; S.fileName = null; showPhoto(caseOf(S.caseId)); renderTiles(); return renderResult(); }
+  if (b.dataset.wording) { S.wording = b.dataset.wording; return renderResult(); }
+  if (b.id === "allBtn") { S.all = !S.all; renderResult(); return $("#allBtn").focus(); }
+});
+document.addEventListener("change", (e) => { if (e.target.id === "model") { S.model = e.target.value; renderResult(); } });
+
+fetch("data.json").then((r) => r.json()).then((data) => {
+  D = data;
+  for (const [k, b64] of Object.entries(D.fp)) FP[k] = zscore(Array.from(atob(b64), (ch) => ch.charCodeAt(0)));
+  renderTiles(); renderResult();
+});
+}
+</script>
+</body>
+</html>
