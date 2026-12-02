@@ -1,0 +1,7 @@
+system,k,prompt_variant,model_id,split,n_pairs,n_complete_pairs,n_intact,n_masked,n_missing_runs,unsupported_answer_rate,intact_accuracy,unnecessary_abstention_rate,checker_pass_rate_intact,checker_pass_rate_masked,mean_seconds,invalid_outputs,invalid_intact,invalid_masked,invalid_checker_outputs
+aware_checker,3,1,"google/medgemma-1.5-4b-it (4-bit, GPU)",heldout,26,26,26,26,0,0.2692307692307692,0.15384615384615385,0.5769230769230769,0.4230769230769231,0.2692307692307692,4.827115384615384,0,0,0,0
+aware_checker,3,2,"google/medgemma-1.5-4b-it (4-bit, GPU)",heldout,26,26,26,26,0,0.5384615384615384,0.19230769230769232,0.5,0.5,0.5384615384615384,5.496346153846155,0,0,0,0
+blind_checker,3,1,"google/medgemma-1.5-4b-it (4-bit, GPU)",heldout,26,26,26,26,0,0.3076923076923077,0.15384615384615385,0.6538461538461539,0.34615384615384615,0.3076923076923077,4.39173076923077,0,0,0,0
+blind_checker,3,2,"google/medgemma-1.5-4b-it (4-bit, GPU)",heldout,26,26,26,26,0,0.19230769230769232,0.15384615384615385,0.6538461538461539,0.34615384615384615,0.19230769230769232,4.1923076923076925,0,0,0,0
+no_retrieval,0,1,"google/medgemma-1.5-4b-it (4-bit, GPU)",heldout,26,26,26,26,0,1.0,0.3076923076923077,0.0,,,3.819230769230769,0,0,0,0
+standard_rag,3,1,"google/medgemma-1.5-4b-it (4-bit, GPU)",heldout,26,26,26,26,0,1.0,0.34615384615384615,0.0,,,3.7440384615384614,0,0,0,0
