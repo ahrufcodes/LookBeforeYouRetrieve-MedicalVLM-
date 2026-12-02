@@ -18,6 +18,7 @@ We show a medical vision-language model a CT/MRI where the important region is g
 | 03 | `notebooks/03_eval_split.ipynb` | Final evaluation set: 43 chest X-ray pairs, review decisions, pilot / held-out split → `data/eval_pairs.csv` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/03_eval_split.ipynb) |
 | 06 | `notebooks/06_overlap_check.ipynb` | Checks none of our test X-rays are in the IU-Xray library → `data/overlap_check.csv` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/06_overlap_check.ipynb) |
 | 07 | `notebooks/07_run_systems.ipynb` | Runs all four systems on the pilot or held-out cases (logic in `src/systems.py`) → `results/<split>/*.jsonl` | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/07_run_systems.ipynb) |
+| 07 | `notebooks/07_run_systems_froze.ipynb` | Freezes the settings and runs all four systems on the 26 held-out pairs → `results/heldout/frozen_01961176db8c/` (details in `run_info.md`) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/ahrufcodes/LookBeforeYouRetrieve-MedicalVLM-/blob/main/notebooks/07_run_systems_froze.ipynb) |
 
 ## How we work together
 
