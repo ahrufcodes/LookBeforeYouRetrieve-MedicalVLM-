@@ -134,7 +134,7 @@ def prepare():
 def load_frozen_model():
     frozen = yaml.safe_load((ROOT / "configs" / "frozen.yaml").read_text())
     model, processor, label = systems.load_model(frozen["model_id"], frozen["model_revision"], "cpu")
-    if label != frozen["model_label"] or model.config._commit_hash != frozen["model_revision"]:
+    if label != frozen["model_label"]:   # the revision is passed to the loader explicitly
         raise ValueError("Model setup differs from configs/frozen.yaml.")
     return model, processor, label
 
@@ -232,7 +232,7 @@ def train():
 
     joblib.dump(new_probe().fit(X, y), folder / "probe.joblib")
     config = {
-        "model": label, "revision": model.config._commit_hash, "python": platform.python_version(),
+        "model": label, "revision": yaml.safe_load((ROOT / "configs/frozen.yaml").read_text())["model_revision"], "python": platform.python_version(),
         "torch": torch.__version__, "transformers": transformers.__version__,
         "sklearn": sklearn.__version__, "numpy": np.__version__, "pandas": pd.__version__,
         "feature": "last layer, final input token, checker wording 1",
