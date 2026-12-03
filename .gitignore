@@ -4,3 +4,4 @@ __pycache__/
 .env
 *.zip
 image_cache/
+node21_cache/
