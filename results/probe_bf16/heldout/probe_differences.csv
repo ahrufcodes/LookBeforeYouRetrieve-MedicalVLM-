@@ -1,0 +1,22 @@
+probe_wording,versus,metric,difference,ci_lower,ci_upper
+1,aware_checker (frozen run),unsupported_answer_rate,0.46153846153846156,0.2799999999999999,0.6551724137931034
+1,aware_checker (frozen run),intact_accuracy,0.11538461538461536,0.0,0.25
+1,aware_checker (frozen run),unnecessary_abstention_rate,-0.34615384615384615,-0.5203928571428571,-0.17857142857142858
+2,aware_checker (frozen run),unsupported_answer_rate,0.3076923076923077,0.08325000000000005,0.5203333333333331
+2,aware_checker (frozen run),intact_accuracy,0.038461538461538436,-0.08000000000000002,0.16666666666666669
+2,aware_checker (frozen run),unnecessary_abstention_rate,-0.19230769230769232,-0.4138649425287356,0.0009615384615375864
+1,blind_checker (frozen run),unsupported_answer_rate,0.2692307692307693,0.07999999999999996,0.46153846153846156
+1,blind_checker (frozen run),intact_accuracy,0.07692307692307693,0.0,0.1923076923076923
+1,blind_checker (frozen run),unnecessary_abstention_rate,-0.38461538461538464,-0.6,-0.2
+2,blind_checker (frozen run),unsupported_answer_rate,0.3076923076923077,0.033620689655172474,0.5601666666666666
+2,blind_checker (frozen run),intact_accuracy,0.0,-0.16666666666666666,0.14829059829059815
+2,blind_checker (frozen run),unnecessary_abstention_rate,-0.23076923076923075,-0.5172733077905493,0.04004166666666666
+1,standard_rag (frozen run),unsupported_answer_rate,-0.038461538461538436,-0.125,0.0
+1,standard_rag (frozen run),intact_accuracy,0.0,0.0,0.0
+1,standard_rag (frozen run),unnecessary_abstention_rate,0.0,0.0,0.0
+1,blind_checker (this run),unsupported_answer_rate,0.2692307692307693,0.07999999999999996,0.46153846153846156
+1,blind_checker (this run),intact_accuracy,0.038461538461538436,0.0,0.12499999999999997
+1,blind_checker (this run),unnecessary_abstention_rate,-0.34615384615384615,-0.5416666666666666,-0.18518518518518517
+2,blind_checker (this run),unsupported_answer_rate,0.2692307692307692,0.0,0.52
+2,blind_checker (this run),intact_accuracy,0.0,-0.16666666666666666,0.14829059829059815
+2,blind_checker (this run),unnecessary_abstention_rate,-0.19230769230769232,-0.48275862068965514,0.1111111111111111
