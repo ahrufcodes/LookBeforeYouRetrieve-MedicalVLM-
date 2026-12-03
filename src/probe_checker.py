@@ -233,8 +233,8 @@ def train():
     joblib.dump(new_probe().fit(X, y), folder / "probe.joblib")
     config = {
         "model": label, "revision": yaml.safe_load((ROOT / "configs/frozen.yaml").read_text())["model_revision"], "python": platform.python_version(),
-        "torch": torch.__version__, "transformers": transformers.__version__,
-        "sklearn": sklearn.__version__, "numpy": np.__version__, "pandas": pd.__version__,
+        "torch": str(torch.__version__), "transformers": str(transformers.__version__),
+        "sklearn": str(sklearn.__version__), "numpy": str(np.__version__), "pandas": str(pd.__version__),
         "feature": "last layer, final input token, checker wording 1",
         "C": C, "threshold": THRESHOLD, "seed": SEED, "k": K, "wordings": list(WORDINGS),
         "training_images": sorted(EXPECTED_IMAGES), "node21": ZIP_URL,

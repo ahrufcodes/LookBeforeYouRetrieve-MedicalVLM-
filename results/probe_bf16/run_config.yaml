@@ -1,0 +1,48 @@
+model: google/medgemma-1.5-4b-it (bfloat16, CPU)
+revision: 91850547d9f0b2fdd21aa7c5f4f3d1a8a52c243b
+python: 3.12.3
+torch: 2.15.0+cpu
+transformers: 5.22.2
+sklearn: 1.6.1
+numpy: 2.5.5
+pandas: 3.1.1
+feature: last layer, final input token, checker wording 1
+C: 0.01
+threshold: 0.5
+seed: 42
+k: 3
+wordings:
+- 1
+- 2
+training_images:
+- n0170
+- n0354
+- n0389
+- n0451
+- n0476
+- n0526
+- n0582
+- n0615
+- n0623
+- n0655
+- n0674
+- n0774
+- n0938
+- n0957
+- n0969
+- n1040
+- n1042
+- n1100
+- n1103
+- n1124
+node21: https://zenodo.org/records/5548363/files/dataset_node21.zip?download=1
+script_sha256_at_training: 2ec83ad8626f067755a85120df3ed8e7b5bdad191a0ae37f4c82763dadd6c4fd
+sha256:
+  src/systems.py: 75f7cc4079f27e798e490c01d341e83419a0aac27ab7e1cc5872329d87587f96
+  src/parse.py: 49128b84201ea9176e69e80d855fdffe3fed68985b169749a07a8dc8d1ea5830
+  data/eval_pairs.csv: 583d75ba9740b08dd996c0d9dd303e5af2afb031d71d9eaa61e66595748bf09f
+  data/retrieved_reports.jsonl: 69be64a3a755ff2f09aed0faf4a44708fd0c64969f93d81c02aab0ad764569ca
+  prompts/answer_rag.txt: 6c39e268ae97cd00c0e6f9ce09208a4ae21616316180f6306b9f81b56ea263bd
+  prompts/checker_blind.txt: a44c20d4cddcc4ea390cf9a9a9ef6861753eeab6938732e688db576b74bc7c7c
+  prompts/checker_blind_v2.txt: ab35a30f9e37adecca4a34a66f9db434839445a3f7ce11ae0191598b40d15731
+  results/probe_bf16/training/probe.joblib: b5ffc052817d17db4954761afea425b92b75fb5ac7a25537aa15ad90baa0fa0a
