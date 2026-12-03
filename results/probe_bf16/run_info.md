@@ -32,6 +32,8 @@ Training check on NODE21 (5-fold, grouped by image):
 | Model's own YES/NO | 7 | 17 | 0.60 |
 | Trained probe | 9 | 6 | 0.75 |
 
+![Trained checker vs current checkers](heldout/probe_vs_checkers.png)
+
 Held-out MedVIGIL, 26 pairs. 95% ranges from 1000 resamples by image group (seed 42).
 Frozen run = `results/heldout/frozen_01961176db8c/` (Tekleab, PR #41).
 
@@ -85,4 +87,5 @@ python -m src.probe_checker prepare
 python -m src.probe_checker train
 python -m src.probe_checker run pilot
 python -m src.probe_checker run heldout
+python -m src.plot_probe        # chart above (needs matplotlib)
 ```
