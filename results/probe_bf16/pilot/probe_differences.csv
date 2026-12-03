@@ -1,0 +1,7 @@
+probe_wording,versus,metric,difference,ci_lower,ci_upper
+1,blind_checker (this run),unsupported_answer_rate,0.6,0.25,0.9
+1,blind_checker (this run),intact_accuracy,0.0,0.0,0.0
+1,blind_checker (this run),unnecessary_abstention_rate,-0.5,-0.8,-0.125
+2,blind_checker (this run),unsupported_answer_rate,0.19999999999999996,0.0,0.5
+2,blind_checker (this run),intact_accuracy,0.0,0.0,0.0
+2,blind_checker (this run),unnecessary_abstention_rate,-0.4,-0.625,-0.125
